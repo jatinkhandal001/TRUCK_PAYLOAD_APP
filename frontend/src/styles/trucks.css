@@ -1,0 +1,199 @@
+.trucks-toolbar {
+  display: flex;
+  gap: 0.75em;
+  align-items: center;
+  margin-bottom: 1.25em;
+  flex-wrap: wrap;
+}
+
+.trucks-toolbar .search-bar {
+  flex: 1;
+  min-width: 220px;
+}
+
+.trucks-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+}
+
+table.trucks-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.trucks-table th {
+  text-align: left;
+  padding: 0.8em 1em;
+  background: #efece4;
+  color: var(--color-slate);
+  font-weight: 600;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.trucks-table td {
+  padding: 0.8em 1em;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.trucks-table tr:last-child td {
+  border-bottom: none;
+}
+
+.trucks-table tr:hover {
+  background: #faf9f5;
+}
+
+.row-actions {
+  display: flex;
+  gap: 0.5em;
+}
+
+.row-actions button {
+  background: none;
+  border: none;
+  padding: 0.3em;
+  color: var(--color-steel);
+  display: inline-flex;
+}
+
+.row-actions button:hover {
+  color: var(--color-ink);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.7em;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge.status-active { color: var(--color-active); background: #e5f4ec; }
+.status-badge.status-inactive { color: var(--color-inactive); background: #eceef0; }
+.status-badge.status-maintenance { color: var(--color-maintenance); background: #fbeed9; }
+.status-badge.status-on_route { color: var(--color-on-route); background: #e6edfc; }
+
+.payload-bar-track {
+  width: 100px;
+  height: 6px;
+  background: #e6e2d6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.payload-bar-fill {
+  height: 100%;
+  background: var(--color-signal);
+}
+
+.truck-card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.1em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+
+.truck-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.truck-card-number {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.truck-card-meta {
+  font-size: 0.85rem;
+  color: var(--color-steel);
+}
+
+.truck-form {
+  max-width: 640px;
+}
+
+.truck-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 1.25em;
+}
+
+@media (max-width: 640px) {
+  .truck-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75em;
+  margin-top: 0.5em;
+}
+
+.confirm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 33, 43, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.confirm-modal {
+  background: var(--color-panel);
+  border-radius: var(--radius-md);
+  padding: 1.5em;
+  max-width: 360px;
+  width: 90%;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.7em;
+  margin-top: 1.25em;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2em;
+}
+
+.loader-spinner {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-signal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

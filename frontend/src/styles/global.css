@@ -1,0 +1,184 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --color-ink: #13231f;
+  --color-slate: #49615a;
+  --color-steel: #70857d;
+  --color-paper: #eef3ef;
+  --color-panel: #ffffff;
+  --color-border: #d5e1da;
+  --color-signal: #ff754d;
+  --color-signal-dark: #e55d38;
+  --color-active: #179b73;
+  --color-inactive: #6b7280;
+  --color-maintenance: #b45309;
+  --color-on-route: #3078d7;
+  --color-danger: #b3261e;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "DM Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 0.4em 0;
+  font-weight: 600;
+  color: var(--color-ink);
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 1em 0;
+  color: var(--color-slate);
+}
+
+a {
+  color: var(--color-signal);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.6em 1.1em;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--color-signal);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--color-signal-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(255, 117, 77, 0.22);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--color-border);
+  color: var(--color-ink);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-steel);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #8f1e18;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 0.55em 0.75em;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  color: var(--color-ink);
+  width: 100%;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 1px;
+}
+
+label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-slate);
+  margin-bottom: 0.35em;
+}
+
+.field {
+  margin-bottom: 1.1em;
+}
+
+.card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.25em;
+}
+
+.error-banner {
+  background: #fbeceb;
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 0.75em 1em;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1em;
+  font-size: 0.9rem;
+}
+
+.auth-shell { min-height: 100%; display: grid; place-items: center; padding: 2em; background: linear-gradient(135deg, #f6f4ef 0%, #e7eceb 100%); }
+.auth-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 0.4em; }
+.auth-card .sidebar-brand-mark { margin-bottom: 0.75em; }
+.auth-switch { border: 0; background: transparent; color: var(--color-signal); padding: 0.75em; }
+.page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1em; margin-bottom: 1.5em; }
+.tracking-select { max-width: 360px; }
+.empty-state { color: var(--color-steel); }
+.tracking-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr); gap: 1em; }
+.map-panel { min-height: 440px; position: relative; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: radial-gradient(circle at 25% 35%, #dce9e2 0 2px, transparent 3px), linear-gradient(145deg, #dfe8e4, #b9ced0); background-size: 72px 72px, auto; }
+.map-panel::after { content: "GPS coverage view"; position: absolute; inset: auto 1em 1em; color: rgba(23, 33, 43, 0.5); font: 0.75rem var(--font-mono); }
+.map-point { position: absolute; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; background: var(--color-on-route); box-shadow: 0 0 0 4px rgba(29, 95, 214, 0.18); }
+.map-point.latest { width: 18px; height: 18px; background: var(--color-signal); box-shadow: 0 0 0 7px rgba(200, 90, 31, 0.2); }
+.map-empty { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); color: var(--color-slate); }
+.location-list { display: flex; flex-direction: column; gap: 0.75em; }
+.location-row { display: flex; flex-direction: column; gap: 0.15em; padding-bottom: 0.75em; border-bottom: 1px solid var(--color-border); font-size: 0.85rem; }
+.location-row span { color: var(--color-steel); }
+@media (max-width: 800px) { .page-heading, .tracking-grid { display: flex; flex-direction: column; } .tracking-select { max-width: none; } .map-panel { width: 100%; min-height: 320px; } }

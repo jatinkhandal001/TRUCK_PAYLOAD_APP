@@ -1,4 +1,3 @@
-```python
 from fastapi import APIRouter, Depends
 
 from app.models.auth_model import (
@@ -35,4 +34,3 @@ def update_user(
     _: dict = admin
 ):
     return auth_service.update_user(user_id, payload)
-```

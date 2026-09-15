@@ -4,7 +4,7 @@ from app.models.party_model import CustomerCreate, DriverCreate
 from app.services import auth_service, party_service
 
 router = APIRouter(tags=["Drivers and Customers"])
-manager = Depends(auth_service.require_roles("admin", "dispatcher"))
+manager = Depends(auth_service.require_roles("admin"))
 
 
 @router.post("/drivers", dependencies=[manager], status_code=201)

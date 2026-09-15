@@ -8,9 +8,12 @@ import TruckTable from "../components/TruckTable";
 import ConfirmDelete from "../components/ConfirmDelete";
 import { TRUCK_STATUSES } from "../utils/constants";
 import { filterTrucksBySearch } from "../utils/helpers";
+import { useAuth } from "../context/AuthContext";
 
 export default function Trucks() {
   const { trucks, loading, error, fetchTrucks, removeTruck } = useTruckContext();
+  const { user } = useAuth();
+  const canManage = user?.role === "admin";
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -43,10 +46,7 @@ export default function Trucks() {
             </option>
           ))}
         </select>
-        <Link to="/trucks/add" className="btn btn-primary">
-          <PlusCircle size={16} />
-          Add Truck
-        </Link>
+        {canManage && <Link to="/trucks/add" className="btn btn-primary"><PlusCircle size={16} /> Add Truck</Link>}
       </div>
 
       {error && <div className="error-banner">{error}</div>}
@@ -54,7 +54,7 @@ export default function Trucks() {
       {loading ? (
         <Loader />
       ) : (
-        <TruckTable trucks={filtered} onDeleteRequest={setPendingDelete} />
+        <TruckTable trucks={filtered} onDeleteRequest={setPendingDelete} canManage={canManage} />
       )}
 
       {pendingDelete && (

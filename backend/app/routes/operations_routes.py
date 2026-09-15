@@ -7,12 +7,12 @@ from app.models.shipment_model import ShipmentStatus
 from app.services import auth_service, operations_service, shipment_service
 
 router = APIRouter(tags=["Operations"])
-manager = Depends(auth_service.require_roles("admin", "dispatcher", "truck_owner"))
-tracking_user = Depends(auth_service.require_roles("admin", "dispatcher", "truck_owner", "driver"))
+manager = Depends(auth_service.require_roles("admin"))
+tracking_user = Depends(auth_service.require_roles("admin", "driver"))
 
 
 @router.patch("/shipments/{shipment_id}/status")
-def update_shipment_status(shipment_id: str, status: ShipmentStatus, user=manager):
+def update_shipment_status(shipment_id: str, status: ShipmentStatus, user=Depends(auth_service.require_roles("admin", "driver"))):
     return shipment_service.update_status(shipment_id, status, user)
 
 

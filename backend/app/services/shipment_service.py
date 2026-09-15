@@ -42,7 +42,7 @@ def create_shipment(shipment: ShipmentCreate, user: dict) -> dict:
         "company": shipment.company or user.get("name", "Company member"),
         "weight_kg": weight,
         "fee": fee,
-        "status": ShipmentStatus.pending.value if user.get("role") in ("company_member", "customer") else ShipmentStatus.confirmed.value,
+        "status": ShipmentStatus.pending.value if user.get("role") in ("company_member",) else ShipmentStatus.confirmed.value,
         "booking_type": shipment.booking_type.value,
         "customer_id": shipment.customer_id or str(user["_id"]),
     }
@@ -72,7 +72,7 @@ def decide_booking(shipment_id: str, accepted: bool, user: dict) -> dict:
     if not shipment:
         raise HTTPException(status_code=404, detail="Booking not found")
     truck = truck_repository.get_truck_by_id(shipment["truck_id"])
-    if not truck or (user.get("role") == "truck_owner" and str(truck.get("owner_id")) != str(user["_id"])):
+    if not truck or (user.get("role") == "driver" and str(truck.get("driver_id")) != str(user["_id"])):
         raise HTTPException(status_code=403, detail="You can only decide bookings for your own trucks")
     if shipment.get("status") != ShipmentStatus.pending.value:
         raise HTTPException(status_code=400, detail="Only pending booking requests can be decided")
@@ -88,10 +88,10 @@ def decide_booking(shipment_id: str, accepted: bool, user: dict) -> dict:
 def get_all_shipments(truck_id: str | None = None, company: str | None = None, user: dict | None = None) -> list:
     customer_id = None
     truck_ids = None
-    if user and user.get("role") in ("company_member", "customer"):
+    if user and user.get("role") == "company_member":
         customer_id = str(user["_id"])
-    elif user and user.get("role") == "truck_owner":
-        truck_ids = [str(truck["_id"]) for truck in truck_repository.get_all_trucks(owner_id=str(user["_id"]))]
+    elif user and user.get("role") == "driver":
+        truck_ids = [str(truck["_id"]) for truck in truck_repository.get_all_trucks(driver_id=str(user["_id"]))]
     shipments = shipment_repository.get_all_shipments(truck_id=truck_id, company=company, customer_id=customer_id, truck_ids=truck_ids)
 
     results = []
@@ -130,8 +130,7 @@ def cancel_shipment(shipment_id: str, user: dict) -> dict:
         )
     truck = truck_repository.get_truck_by_id(shipment["truck_id"])
     owns_booking = shipment.get("customer_id") == str(user["_id"])
-    owns_truck = truck and str(truck.get("owner_id")) == str(user["_id"])
-    if user.get("role") not in ("admin", "dispatcher") and not owns_booking and not owns_truck:
+    if user.get("role") != "admin" and not owns_booking:
         raise HTTPException(status_code=403, detail="You can only cancel your own bookings")
 
     if shipment.get("status") in ("cancelled", "delivered"):
@@ -157,7 +156,7 @@ def update_status(shipment_id: str, new_status: ShipmentStatus, user: dict) -> d
     if shipment.get("status") == ShipmentStatus.cancelled.value:
         raise HTTPException(status_code=400, detail="Cancelled shipments cannot change status")
     truck = truck_repository.get_truck_by_id(shipment["truck_id"])
-    if user.get("role") == "truck_owner" and (not truck or str(truck.get("owner_id")) != str(user["_id"])):
+    if user.get("role") == "driver" and (not truck or str(truck.get("driver_id")) != str(user["_id"])):
         raise HTTPException(status_code=403, detail="You can only update shipments on your own trucks")
     updated = shipment_repository.update_shipment_status(shipment_id, new_status.value)
     notify_user(shipment.get("customer_id"), "Booking status updated", f"Your booking is now {new_status.value.replace('_', ' ')}.", "booking", shipment_id)

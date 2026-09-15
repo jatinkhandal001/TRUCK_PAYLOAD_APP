@@ -4,8 +4,8 @@ from app.models.shipment_model import ShipmentCreate, ShipmentResponse, Shipment
 from app.services import auth_service, shipment_service
 
 router = APIRouter(prefix="/bookings", tags=["Bookings"])
-booking_user = Depends(auth_service.require_roles("admin", "dispatcher", "company_member", "customer"))
-owner_or_manager = Depends(auth_service.require_roles("admin", "dispatcher", "truck_owner"))
+booking_user = Depends(auth_service.require_roles("admin", "company_member"))
+owner_or_manager = Depends(auth_service.require_roles("admin"))
 
 
 @router.post("", response_model=ShipmentResponse, status_code=201)

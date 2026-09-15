@@ -18,8 +18,8 @@ def add_location(truck_id: str, payload: LocationUpdate, user: dict):
     if not trucks_collection.find_one({"_id": object_id}):
         raise HTTPException(status_code=404, detail="Truck not found")
     truck = trucks_collection.find_one({"_id": object_id})
-    if user.get("role") == "truck_owner" and str(truck.get("owner_id")) != str(user["_id"]):
-        raise HTTPException(status_code=403, detail="You can only update locations for your own trucks")
+    if user.get("role") == "driver" and str(truck.get("driver_id")) != str(user["_id"]):
+        raise HTTPException(status_code=403, detail="You can only update locations for your assigned truck")
     document = {"truck_id": truck_id, **payload.model_dump(), "recorded_at": datetime.now(timezone.utc), "recorded_by": str(user["_id"])}
     locations_collection.insert_one(document)
     trucks_collection.update_one({"_id": object_id}, {"$set": {"last_location": {"latitude": payload.latitude, "longitude": payload.longitude, "recorded_at": document["recorded_at"]}}})
@@ -55,13 +55,13 @@ def mark_all_notifications_read(user: dict):
 
 
 def analytics_summary(user: dict | None = None):
-    truck_query = {"owner_id": str(user["_id"])} if user and user.get("role") == "truck_owner" else {}
+    truck_query = {"driver_id": str(user["_id"])} if user and user.get("role") == "driver" else {}
     trucks = list(trucks_collection.find(truck_query))
     truck_ids = [str(truck["_id"]) for truck in trucks]
     shipments = shipment_repository.get_shipments_for_analytics()
-    if user and user.get("role") in ("company_member", "customer"):
+    if user and user.get("role") in ("company_member",):
         shipments = [item for item in shipments if item.get("customer_id") == str(user["_id"])]
-    elif user and user.get("role") == "truck_owner":
+    elif user and user.get("role") == "driver":
         shipments = [item for item in shipments if item.get("truck_id") in truck_ids]
     active_shipments = [item for item in shipments if item.get("status") not in ("cancelled", "delivered")]
     return {

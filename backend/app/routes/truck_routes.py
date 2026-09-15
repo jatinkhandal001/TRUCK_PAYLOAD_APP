@@ -5,7 +5,7 @@ from app.models.truck_model import TruckCreate, TruckUpdate, TruckResponse
 from app.services import auth_service, truck_service
 
 router = APIRouter(prefix="/trucks", tags=["Trucks"])
-manager = Depends(auth_service.require_roles("admin", "truck_owner", "dispatcher"))
+manager = Depends(auth_service.require_roles("admin"))
 
 
 @router.post("", response_model=TruckResponse, status_code=status.HTTP_201_CREATED)
@@ -30,7 +30,8 @@ def get_all_trucks(
         origin=origin,
         destination=destination,
         truck_type=truck_type,
-        owner_id=str(user["_id"]) if user.get("role") == "truck_owner" else None,
+        owner_id=None,
+        driver_id=str(user["_id"]) if user.get("role") == "driver" else None,
         max_rate_per_kg=max_rate_per_kg,
         min_available_capacity=min_available_capacity,
     )

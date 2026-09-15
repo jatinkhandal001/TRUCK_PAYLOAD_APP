@@ -28,6 +28,7 @@ def get_all_trucks(
     destination: str | None = None,
     truck_type: str | None = None,
     owner_id: str | None = None,
+    driver_id: str | None = None,
     max_rate_per_kg: float | None = None,
     min_available_capacity: float | None = None,
 ) -> list:
@@ -38,6 +39,7 @@ def get_all_trucks(
         destination=destination,
         truck_type=truck_type,
         owner_id=owner_id,
+        driver_id=driver_id,
         max_rate_per_kg=max_rate_per_kg,
         min_available_capacity=min_available_capacity,
     )
@@ -61,8 +63,8 @@ def update_truck(truck_id: str, truck_update: TruckUpdate, user: dict) -> dict:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Truck with id '{truck_id}' not found",
         )
-    if user.get("role") == "truck_owner" and str(existing_truck.get("owner_id")) != str(user["_id"]):
-        raise HTTPException(status_code=403, detail="You can only manage trucks that belong to you")
+    if user.get("role") == "driver" and str(existing_truck.get("driver_id")) != str(user["_id"]):
+        raise HTTPException(status_code=403, detail="You can only manage your assigned truck")
 
     update_data = {k: v for k, v in truck_update.model_dump().items() if v is not None}
 
@@ -104,8 +106,8 @@ def delete_truck(truck_id: str, user: dict) -> None:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Truck with id '{truck_id}' not found",
         )
-    if user.get("role") == "truck_owner" and str(existing_truck.get("owner_id")) != str(user["_id"]):
-        raise HTTPException(status_code=403, detail="You can only manage trucks that belong to you")
+    if user.get("role") == "driver" and str(existing_truck.get("driver_id")) != str(user["_id"]):
+        raise HTTPException(status_code=403, detail="You can only manage your assigned truck")
 
     dependent_shipments = shipment_repository.get_shipments_for_truck(truck_id)
     active_shipments = [

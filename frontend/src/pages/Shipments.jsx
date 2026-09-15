@@ -12,7 +12,7 @@ export default function Shipments() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { user } = useAuth();
-  const canManageStatus = ["admin", "dispatcher", "truck_owner"].includes(user?.role);
+  const canManageStatus = ["admin", "driver"].includes(user?.role);
   const [searchParams, setSearchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "");
 
@@ -111,7 +111,7 @@ export default function Shipments() {
                   <td>{formatCurrency(s.fee)}</td>
                   <td>{canManageStatus ? <select className="status-select" value={s.status} disabled={s.status === "cancelled" || s.status === "delivered" || s.status === "rejected"} onChange={(event) => handleStatusChange(s.id, event.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option></select> : <span className={`status-badge status-${s.status}`}>{s.status.replace("_", " ")}</span>}</td>
                   <td>
-                    {s.status === "pending" && ["truck_owner", "admin", "dispatcher"].includes(user?.role) ? <div className="row-actions"><button className="btn btn-primary" onClick={() => decideBooking(s.id, true)}>Accept</button><button className="btn btn-secondary" onClick={() => decideBooking(s.id, false)}>Reject</button></div> : s.status === "confirmed" && (
+                    {s.status === "pending" && user?.role === "admin" ? <div className="row-actions"><button className="btn btn-primary" onClick={() => decideBooking(s.id, true)}>Accept</button><button className="btn btn-secondary" onClick={() => decideBooking(s.id, false)}>Reject</button></div> : s.status === "confirmed" && (
                       <button className="btn btn-secondary" onClick={() => handleCancel(s.id)}>
                         Cancel
                       </button>

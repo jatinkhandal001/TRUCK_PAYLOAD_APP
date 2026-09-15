@@ -1,0 +1,82 @@
+@import "./Login.css";
+
+.terms-option {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0.2em 0 1.4em;
+  color: var(--color-slate);
+  font-size: 0.7rem;
+}
+
+.terms-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-active);
+}
+
+.terms-option a,
+.login-link {
+  color: #3d8065;
+  font-weight: 800;
+}
+
+.sign-up-button {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-signal);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(255, 117, 77, 0.2);
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sign-up-button:hover {
+  background: var(--color-signal-dark);
+  transform: translateY(-1px);
+}
+
+.sign-up-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.login-text {
+  margin: 1.6em 0 0;
+  color: var(--color-steel);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.login-link {
+  margin-left: 0.35em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.login-link:hover {
+  color: var(--color-signal-dark);
+  text-decoration: underline;
+}
+
+.role-select {
+  height: 48px;
+  padding: 0 0.85em;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.role-select:focus {
+  border-color: var(--color-active);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(23, 155, 115, 0.12);
+}

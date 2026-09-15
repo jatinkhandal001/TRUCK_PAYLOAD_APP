@@ -1,28 +1,35 @@
 from enum import Enum
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 
 
 class UserRole(str, Enum):
     admin = "admin"
-    truck_owner = "truck_owner"
     company_member = "company_member"
-    # Kept so existing accounts remain valid after the role migration.
-    dispatcher = "dispatcher"
     driver = "driver"
-    customer = "customer"
 
 
 class RegisterRequest(BaseModel):
-    name: str = Field(..., min_length=2)
-    email: str = Field(..., min_length=5)
-    password: str = Field(..., min_length=6)
-    role: UserRole = UserRole.company_member
+    name: str = Field(..., min_length=2, max_length=80)
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=72)
 
 
 class LoginRequest(BaseModel):
-    email: str
+    email: EmailStr
     password: str
+
+
+class AdminUserCreate(BaseModel):
+    name: str = Field(..., min_length=2, max_length=80)
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=72)
+    role: UserRole = UserRole.company_member
+
+
+class UserUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=80)
+    role: UserRole | None = None
+    is_active: bool | None = None
 
 
 class UserResponse(BaseModel):
@@ -30,6 +37,7 @@ class UserResponse(BaseModel):
     name: str
     email: str
     role: UserRole
+    is_active: bool = True
 
 
 class TokenResponse(BaseModel):

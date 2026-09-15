@@ -3,7 +3,7 @@ import { Eye, Pencil, Trash2 } from "lucide-react";
 import TruckStatus from "./TruckStatus";
 import { formatCapacity, formatCurrency } from "../utils/helpers";
 
-export default function TruckTable({ trucks, onDeleteRequest }) {
+export default function TruckTable({ trucks, onDeleteRequest, canManage = true }) {
   if (trucks.length === 0) {
     return <p>No trucks match your current filters.</p>;
   }
@@ -40,12 +40,8 @@ export default function TruckTable({ trucks, onDeleteRequest }) {
                   <Link to={`/trucks/${truck.id}`} title="View">
                     <Eye size={16} />
                   </Link>
-                  <Link to={`/trucks/${truck.id}/edit`} title="Edit">
-                    <Pencil size={16} />
-                  </Link>
-                  <button title="Delete" onClick={() => onDeleteRequest(truck)}>
-                    <Trash2 size={16} />
-                  </button>
+                  {canManage && <Link to={`/trucks/${truck.id}/edit`} title="Edit"><Pencil size={16} /></Link>}
+                  {canManage && <button title="Delete" onClick={() => onDeleteRequest(truck)}><Trash2 size={16} /></button>}
                 </div>
               </td>
             </tr>

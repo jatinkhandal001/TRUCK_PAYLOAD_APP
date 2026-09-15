@@ -27,7 +27,7 @@ table.trucks-table {
 .trucks-table th {
   text-align: left;
   padding: 0.8em 1em;
-  background: #efece4;
+  background: #e6f5eb;
   color: var(--color-slate);
   font-weight: 600;
   font-size: 0.78rem;
@@ -46,7 +46,7 @@ table.trucks-table {
 }
 
 .trucks-table tr:hover {
-  background: #faf9f5;
+  background: #f5faf6;
 }
 
 .row-actions {
@@ -92,7 +92,7 @@ table.trucks-table {
 .payload-bar-track {
   width: 100px;
   height: 6px;
-  background: #e6e2d6;
+  background: #e6eee8;
   border-radius: 999px;
   overflow: hidden;
 }

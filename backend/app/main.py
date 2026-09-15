@@ -14,6 +14,10 @@ from app.routes import (
 )
 
 
+# =========================
+# CORS CONFIGURATION
+# =========================
+
 origins = [
     item.strip()
     for item in os.getenv(
@@ -43,6 +47,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# =========================
+# ROUTES
+# =========================
 
 for router in (
     auth_routes.router,

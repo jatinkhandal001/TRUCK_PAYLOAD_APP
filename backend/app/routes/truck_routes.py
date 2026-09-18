@@ -16,10 +16,10 @@ def create_truck(truck: TruckCreate, user=manager):
 @router.get("", response_model=list[TruckResponse])
 def get_all_trucks(
     status_filter: Optional[str] = Query(default=None, alias="status"),
-    search: Optional[str] = None,
-    origin: Optional[str] = None,
-    destination: Optional[str] = None,
-    truck_type: Optional[str] = None,
+    search: Optional[str] = Query(default=None, max_length=100),
+    origin: Optional[str] = Query(default=None, max_length=100),
+    destination: Optional[str] = Query(default=None, max_length=100),
+    truck_type: Optional[str] = Query(default=None, max_length=100),
     user=Depends(auth_service.current_user),
     max_rate_per_kg: Optional[float] = None,
     min_available_capacity: Optional[float] = None,
@@ -37,9 +37,9 @@ def get_all_trucks(
     )
 
 
-@router.get("/{truck_id}", response_model=TruckResponse, dependencies=[Depends(auth_service.current_user)])
-def get_truck(truck_id: str):
-    return truck_service.get_truck_by_id(truck_id)
+@router.get("/{truck_id}", response_model=TruckResponse)
+def get_truck(truck_id: str, user=Depends(auth_service.current_user)):
+    return truck_service.get_truck_by_id(truck_id, user)
 
 
 @router.patch("/{truck_id}", response_model=TruckResponse)

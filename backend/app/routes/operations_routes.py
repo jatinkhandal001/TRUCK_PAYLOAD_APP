@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.models.operations_model import LocationUpdate
 from app.models.shipment_model import ShipmentStatus
@@ -22,13 +22,19 @@ def add_location(truck_id: str, payload: LocationUpdate, user=tracking_user):
 
 
 @router.get("/trucks/{truck_id}/locations")
-def get_location_history(truck_id: str, limit: int = 50, user=Depends(auth_service.current_user)):
-    return operations_service.location_history(truck_id, min(limit, 200))
+def get_location_history(
+    truck_id: str,
+    limit: int = Query(default=50, ge=1, le=200),
+    user=Depends(auth_service.current_user),
+):
+    return operations_service.location_history(truck_id, limit, user)
 
 
 @router.get("/notifications")
-def get_notifications(limit: int = 50, user=Depends(auth_service.current_user)):
-    return operations_service.notifications(user, min(limit, 200))
+def get_notifications(
+    limit: int = Query(default=50, ge=1, le=200), user=Depends(auth_service.current_user)
+):
+    return operations_service.notifications(user, limit)
 
 
 @router.get("/notifications/unread-count")

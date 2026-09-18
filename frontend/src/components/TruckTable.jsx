@@ -26,16 +26,16 @@ export default function TruckTable({ trucks, onDeleteRequest, canManage = true }
         <tbody>
           {trucks.map((truck) => (
             <tr key={truck.id}>
-              <td>{truck.truck_number}</td>
-              <td>{truck.origin} → {truck.destination}</td>
-              <td>{formatCapacity(truck.capacity)}</td>
-              <td>{formatCapacity(truck.available_capacity)}</td>
-              <td>{formatCurrency(truck.rate_per_kg)}</td>
-              <td>
+              <td data-label="Truck">{truck.truck_number}</td>
+              <td data-label="Route">{truck.origin} → {truck.destination}</td>
+              <td data-label="Capacity">{formatCapacity(truck.capacity)}</td>
+              <td data-label="Available">{formatCapacity(truck.available_capacity)}</td>
+              <td data-label="Rate/kg">{formatCurrency(truck.rate_per_kg)}</td>
+              <td data-label="Status">
                 <TruckStatus status={truck.status} />
               </td>
-              <td>{truck.company}</td>
-              <td>
+              <td data-label="Company">{truck.company}</td>
+              <td data-label="Actions">
                 <div className="row-actions">
                   <Link to={`/trucks/${truck.id}`} title="View">
                     <Eye size={16} />

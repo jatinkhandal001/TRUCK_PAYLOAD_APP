@@ -20,7 +20,7 @@ def list_bookings(user=Depends(auth_service.current_user)):
 
 @router.get("/{booking_id}", response_model=ShipmentResponse)
 def get_booking(booking_id: str, user=Depends(auth_service.current_user)):
-    return shipment_service.get_shipment_by_id(booking_id)
+    return shipment_service.get_shipment_by_id(booking_id, user)
 
 
 @router.patch("/{booking_id}", response_model=ShipmentResponse)

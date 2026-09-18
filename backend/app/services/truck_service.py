@@ -46,12 +46,17 @@ def get_all_trucks(
     return trucks_serializer(trucks)
 
 
-def get_truck_by_id(truck_id: str) -> dict:
+def get_truck_by_id(truck_id: str, user: dict | None = None) -> dict:
     truck = truck_repository.get_truck_by_id(truck_id)
     if not truck:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Truck with id '{truck_id}' not found",
+        )
+    if user and user.get("role") == "driver" and str(truck.get("driver_id")) != str(user["_id"]):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only view your assigned truck",
         )
     return truck_serializer(truck)
 

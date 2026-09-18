@@ -13,6 +13,7 @@ export default function Shipments() {
   const [error, setError] = useState(null);
   const { user } = useAuth();
   const canManageStatus = ["admin", "driver"].includes(user?.role);
+  const canCancel = ["admin", "company_member"].includes(user?.role);
   const [searchParams, setSearchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "");
 
@@ -104,14 +105,14 @@ export default function Shipments() {
             <tbody>
               {shipments.map((s) => (
                 <tr key={s.id}>
-                  <td>{s.company}</td>
-                  <td>{s.truck_number}</td>
-                  <td>{s.origin} → {s.destination}</td>
-                  <td>{formatCapacity(s.weight_kg)}</td>
-                  <td>{formatCurrency(s.fee)}</td>
-                  <td>{canManageStatus ? <select className="status-select" value={s.status} disabled={s.status === "cancelled" || s.status === "delivered" || s.status === "rejected"} onChange={(event) => handleStatusChange(s.id, event.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option></select> : <span className={`status-badge status-${s.status}`}>{s.status.replace("_", " ")}</span>}</td>
-                  <td>
-                    {s.status === "pending" && user?.role === "admin" ? <div className="row-actions"><button className="btn btn-primary" onClick={() => decideBooking(s.id, true)}>Accept</button><button className="btn btn-secondary" onClick={() => decideBooking(s.id, false)}>Reject</button></div> : s.status === "confirmed" && (
+                  <td data-label="Company">{s.company}</td>
+                  <td data-label="Truck">{s.truck_number}</td>
+                  <td data-label="Route">{s.origin} → {s.destination}</td>
+                  <td data-label="Weight">{formatCapacity(s.weight_kg)}</td>
+                  <td data-label="Fee">{formatCurrency(s.fee)}</td>
+                  <td data-label="Status">{canManageStatus ? <select className="status-select" value={s.status} disabled={s.status === "cancelled" || s.status === "delivered" || s.status === "rejected"} onChange={(event) => handleStatusChange(s.id, event.target.value)}><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="in_transit">In transit</option><option value="delivered">Delivered</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="rejected">Rejected</option></select> : <span className={`status-badge status-${s.status}`}>{s.status.replace("_", " ")}</span>}</td>
+                  <td data-label="Actions">
+                    {s.status === "pending" && user?.role === "admin" ? <div className="row-actions"><button className="btn btn-primary" onClick={() => decideBooking(s.id, true)}>Accept</button><button className="btn btn-secondary" onClick={() => decideBooking(s.id, false)}>Reject</button></div> : s.status === "confirmed" && canCancel && (
                       <button className="btn btn-secondary" onClick={() => handleCancel(s.id)}>
                         Cancel
                       </button>

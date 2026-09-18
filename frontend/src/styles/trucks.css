@@ -197,3 +197,23 @@ table.trucks-table {
     transform: rotate(360deg);
   }
 }
+
+/* Tables become readable cards on phones instead of requiring horizontal scrolling. */
+@media (max-width: 760px) {
+  .trucks-toolbar { align-items: stretch; }
+  .trucks-toolbar .search-bar, .trucks-toolbar select, .trucks-toolbar .btn { width: 100%; min-width: 0; }
+  .trucks-table-wrapper { overflow: visible; border: 0; background: transparent; }
+  table.trucks-table, .trucks-table tbody, .trucks-table tr, .trucks-table td { display: block; width: 100%; }
+  .trucks-table thead { display: none; }
+  .trucks-table tr { margin-bottom: .85rem; padding: .3rem 1rem; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-panel); box-shadow: 0 7px 18px rgba(39, 76, 59, .05); }
+  .trucks-table td { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 42px; padding: .55rem 0; border-bottom: 1px solid #e9f0eb; white-space: normal; text-align: right; }
+  .trucks-table td:last-child { border-bottom: 0; }
+  .trucks-table td::before { content: attr(data-label); flex: 0 0 34%; color: var(--color-steel); font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-align: left; text-transform: uppercase; }
+  .trucks-table td .row-actions { justify-content: flex-end; min-width: 110px; }
+  .trucks-table td .status-select { width: auto; min-width: 135px; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; justify-content: center; }
+  .confirm-modal { width: calc(100% - 2rem); padding: 1.25rem; }
+  .confirm-modal-actions { flex-direction: column-reverse; }
+  .confirm-modal-actions .btn { width: 100%; justify-content: center; }
+}

@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 from app.config.database import locations_collection, notifications_collection, shipments_collection, trucks_collection
 from app.models.operations_model import LocationUpdate
-from app.repositories import shipment_repository
+from app.repositories import shipment_repository, truck_repository
 from app.services import notification_service
 
 
@@ -26,7 +26,18 @@ def add_location(truck_id: str, payload: LocationUpdate, user: dict):
     return {**payload.model_dump(), "truck_id": truck_id, "recorded_at": document["recorded_at"]}
 
 
-def location_history(truck_id: str, limit: int = 50):
+def location_history(truck_id: str, limit: int, user: dict):
+    truck = truck_repository.get_truck_by_id(truck_id)
+    if not truck:
+        raise HTTPException(status_code=404, detail="Truck not found")
+    if user.get("role") == "driver" and str(truck.get("driver_id")) != str(user["_id"]):
+        raise HTTPException(status_code=403, detail="You can only view your assigned truck location")
+    if user.get("role") == "company_member":
+        bookings = shipment_repository.get_all_shipments(
+            truck_id=truck_id, customer_id=str(user["_id"])
+        )
+        if not bookings:
+            raise HTTPException(status_code=403, detail="You can only track trucks booked by your company")
     return list(locations_collection.find({"truck_id": truck_id}, {"_id": 0}).sort("recorded_at", -1).limit(limit))
 
 
@@ -56,6 +67,10 @@ def mark_all_notifications_read(user: dict):
 
 def analytics_summary(user: dict | None = None):
     truck_query = {"driver_id": str(user["_id"])} if user and user.get("role") == "driver" else {}
+    # Marketplace users must not obtain global fleet metrics through an API
+    # intended for operational dashboards.
+    if user and user.get("role") == "company_member":
+        truck_query = {"_id": {"$exists": False}}
     trucks = list(trucks_collection.find(truck_query))
     truck_ids = [str(truck["_id"]) for truck in trucks]
     shipments = shipment_repository.get_shipments_for_analytics()
@@ -63,14 +78,54 @@ def analytics_summary(user: dict | None = None):
         shipments = [item for item in shipments if item.get("customer_id") == str(user["_id"])]
     elif user and user.get("role") == "driver":
         shipments = [item for item in shipments if item.get("truck_id") in truck_ids]
-    active_shipments = [item for item in shipments if item.get("status") not in ("cancelled", "delivered")]
+    active_shipments = [item for item in shipments if item.get("status") in ("pending", "confirmed", "in_transit")]
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    active_trucks = [item for item in trucks if item.get("status") in ("active", "on_route")]
+
+    def is_stale(truck: dict) -> bool:
+        recorded_at = truck.get("last_location", {}).get("recorded_at")
+        if not recorded_at:
+            return True
+        if recorded_at.tzinfo is None:
+            recorded_at = recorded_at.replace(tzinfo=timezone.utc)
+        return (now - recorded_at).total_seconds() > 20 * 60
+
+    stale_gps_trucks = [item for item in active_trucks if is_stale(item)]
+    available_trucks = [
+        item for item in active_trucks
+        if item.get("capacity", 0) > item.get("current_payload", 0)
+    ]
+    active_driver_ids = {item.get("driver_id") for item in active_trucks if item.get("driver_id")}
+    today_revenue = sum(
+        item.get("fee", 0) for item in shipments
+        if item.get("status") not in ("cancelled", "rejected")
+        and isinstance(item.get("created_at"), datetime)
+        and item["created_at"] >= today_start
+    )
+    attention = []
+    pending_count = sum(item.get("status") == "pending" for item in shipments)
+    if pending_count:
+        attention.append({"kind": "booking", "title": f"{pending_count} booking{'' if pending_count == 1 else 's'} awaiting approval", "detail": "Review customer capacity requests before dispatch.", "action_path": "/shipments"})
+    if stale_gps_trucks:
+        attention.append({"kind": "tracking", "title": f"{len(stale_gps_trucks)} truck{'' if len(stale_gps_trucks) == 1 else 's'} need a GPS update", "detail": "No location was received in the last 20 minutes.", "action_path": "/tracking"})
+    maintenance_count = sum(item.get("status") == "maintenance" for item in trucks)
+    if maintenance_count:
+        attention.append({"kind": "maintenance", "title": f"{maintenance_count} truck{'' if maintenance_count == 1 else 's'} in maintenance", "detail": "These vehicles are unavailable for new bookings.", "action_path": "/trucks"})
     return {
         "total_trucks": len(trucks),
+        "available_trucks": len(available_trucks),
         "on_route_trucks": sum(item.get("status") == "on_route" for item in trucks),
+        "maintenance_trucks": maintenance_count,
+        "total_capacity_kg": round(sum(item.get("capacity", 0) for item in trucks), 2),
         "available_capacity_kg": round(sum(item.get("capacity", 0) - item.get("current_payload", 0) for item in trucks), 2),
         "reserved_capacity_kg": round(sum(item.get("current_payload", 0) for item in trucks), 2),
         "active_shipments": len(active_shipments),
-        "pending_bookings": sum(item.get("status") == "pending" for item in shipments),
+        "pending_bookings": pending_count,
         "delivered_shipments": sum(item.get("status") == "delivered" for item in shipments),
         "revenue": round(sum(item.get("fee", 0) for item in shipments if item.get("status") != "cancelled"), 2),
+        "today_revenue": round(today_revenue, 2),
+        "active_drivers": len(active_driver_ids),
+        "stale_gps_trucks": len(stale_gps_trucks),
+        "attention": attention,
     }

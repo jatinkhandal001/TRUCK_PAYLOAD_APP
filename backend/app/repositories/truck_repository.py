@@ -1,7 +1,23 @@
+import re
+
 from bson import ObjectId
 from bson.errors import InvalidId
 
 from app.config.database import trucks_collection
+
+
+def get_trucks_by_ids(truck_ids: list[str]) -> dict[str, dict]:
+    """Fetch trucks for a shipment list in one query instead of one query per row."""
+    object_ids = []
+    for truck_id in truck_ids:
+        try:
+            object_ids.append(ObjectId(truck_id))
+        except InvalidId:
+            continue
+    if not object_ids:
+        return {}
+    trucks = trucks_collection.find({"_id": {"$in": object_ids}})
+    return {str(truck["_id"]): truck for truck in trucks}
 
 
 def create_truck(truck_data: dict):
@@ -26,22 +42,24 @@ def get_all_trucks(
         query["status"] = status
 
     if search:
+        # Treat user input as text, not a regular-expression program.
+        safe_search = re.escape(search.strip())
         query["$or"] = [
-            {"truck_number": {"$regex": search, "$options": "i"}},
-            {"company": {"$regex": search, "$options": "i"}},
-            {"origin": {"$regex": search, "$options": "i"}},
-            {"destination": {"$regex": search, "$options": "i"}},
-            {"driver_id": {"$regex": search, "$options": "i"}},
+            {"truck_number": {"$regex": safe_search, "$options": "i"}},
+            {"company": {"$regex": safe_search, "$options": "i"}},
+            {"origin": {"$regex": safe_search, "$options": "i"}},
+            {"destination": {"$regex": safe_search, "$options": "i"}},
+            {"driver_id": {"$regex": safe_search, "$options": "i"}},
         ]
 
     if origin:
-        query["origin"] = {"$regex": f"^{origin}$", "$options": "i"}
+        query["origin"] = {"$regex": f"^{re.escape(origin.strip())}$", "$options": "i"}
 
     if destination:
-        query["destination"] = {"$regex": f"^{destination}$", "$options": "i"}
+        query["destination"] = {"$regex": f"^{re.escape(destination.strip())}$", "$options": "i"}
 
     if truck_type:
-        query["truck_type"] = {"$regex": f"^{truck_type}$", "$options": "i"}
+        query["truck_type"] = {"$regex": f"^{re.escape(truck_type.strip())}$", "$options": "i"}
 
     if owner_id:
         query["owner_id"] = owner_id
@@ -99,9 +117,16 @@ def adjust_payload(truck_id: str, delta_kg: float):
     except InvalidId:
         return None
 
-    trucks_collection.update_one(
-        {"_id": object_id}, {"$inc": {"current_payload": delta_kg}}
-    )
+    if delta_kg == 0:
+        return trucks_collection.find_one({"_id": object_id})
+
+    query = {"_id": object_id}
+    if delta_kg < 0:
+        query["current_payload"] = {"$gte": abs(delta_kg)}
+
+    result = trucks_collection.update_one(query, {"$inc": {"current_payload": delta_kg}})
+    if result.modified_count != 1:
+        return None
     return trucks_collection.find_one({"_id": object_id})
 
 

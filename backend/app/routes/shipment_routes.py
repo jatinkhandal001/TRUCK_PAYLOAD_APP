@@ -1,5 +1,5 @@
 from typing import Optional
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.models.shipment_model import ShipmentCreate, ShipmentResponse
 from app.services import auth_service, shipment_service
@@ -15,13 +15,17 @@ def create_shipment(shipment: ShipmentCreate, user=booking_user):
 
 
 @router.get("", response_model=list[ShipmentResponse])
-def get_all_shipments(truck_id: Optional[str] = None, company: Optional[str] = None, user=Depends(auth_service.current_user)):
+def get_all_shipments(
+    truck_id: Optional[str] = Query(default=None, max_length=100),
+    company: Optional[str] = Query(default=None, max_length=100),
+    user=Depends(auth_service.current_user),
+):
     return shipment_service.get_all_shipments(truck_id=truck_id, company=company, user=user)
 
 
-@router.get("/{shipment_id}", response_model=ShipmentResponse, dependencies=[Depends(auth_service.current_user)])
-def get_shipment(shipment_id: str):
-    return shipment_service.get_shipment_by_id(shipment_id)
+@router.get("/{shipment_id}", response_model=ShipmentResponse)
+def get_shipment(shipment_id: str, user=Depends(auth_service.current_user)):
+    return shipment_service.get_shipment_by_id(shipment_id, user)
 
 
 @router.delete("/{shipment_id}", response_model=ShipmentResponse)

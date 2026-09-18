@@ -1,5 +1,5 @@
 from enum import Enum
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, ConfigDict, Field, EmailStr
 
 
 class UserRole(str, Enum):
@@ -27,9 +27,14 @@ class AdminUserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str | None = Field(default=None, min_length=2, max_length=80)
-    role: UserRole | None = None
     is_active: bool | None = None
+
+
+class UserRoleUpdate(BaseModel):
+    role: UserRole
 
 
 class UserResponse(BaseModel):

@@ -8,11 +8,14 @@ import Loader from "../components/Loader";
 import TruckStatus from "../components/TruckStatus";
 import ConfirmDelete from "../components/ConfirmDelete";
 import { formatCapacity, formatCurrency, payloadPercentage } from "../utils/helpers";
+import { useAuth } from "../context/AuthContext";
 
 export default function TruckDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { removeTruck } = useTruckContext();
+  const { user } = useAuth();
+  const canManage = user?.role === "admin";
 
   const [truck, setTruck] = useState(null);
   const [shipments, setShipments] = useState([]);
@@ -100,7 +103,7 @@ export default function TruckDetails() {
           </div>
         </div>
 
-        <div className="form-actions">
+        {canManage && <div className="form-actions">
           <Link to={`/trucks/${id}/edit`} className="btn btn-secondary">
             <Pencil size={16} />
             Edit
@@ -109,7 +112,7 @@ export default function TruckDetails() {
             <Trash2 size={16} />
             Delete
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="card" style={{ flex: "1 1 320px" }}>
@@ -123,13 +126,13 @@ export default function TruckDetails() {
                 <span>
                   {s.company} · {formatCapacity(s.weight_kg)} · {formatCurrency(s.fee)}
                 </span>
-                <button
+                {canManage && <button
                   className="btn btn-secondary"
                   style={{ padding: "0.3em 0.7em", fontSize: "0.78rem" }}
                   onClick={() => handleCancelShipment(s.id)}
                 >
                   Cancel
-                </button>
+                </button>}
               </div>
             ))}
           </div>

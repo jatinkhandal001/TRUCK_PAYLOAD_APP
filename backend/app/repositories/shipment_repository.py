@@ -1,3 +1,5 @@
+import re
+
 from bson import ObjectId
 from bson.errors import InvalidId
 
@@ -14,11 +16,13 @@ def get_all_shipments(truck_id: str | None = None, company: str | None = None, c
     if truck_id:
         query["truck_id"] = truck_id
     if company:
-        query["company"] = {"$regex": f"^{company}$", "$options": "i"}
+        query["company"] = {"$regex": f"^{re.escape(company.strip())}$", "$options": "i"}
     if customer_id:
         query["customer_id"] = customer_id
     if truck_ids is not None:
-        query["truck_id"] = {"$in": truck_ids}
+        if truck_id and truck_id not in truck_ids:
+            return []
+        query["truck_id"] = {"$in": [truck_id] if truck_id else truck_ids}
     return list(shipments_collection.find(query))
 
 
@@ -46,6 +50,24 @@ def update_shipment_status(shipment_id: str, status: str):
         return None
     shipments_collection.update_one({"_id": object_id}, {"$set": {"status": status}})
     return shipments_collection.find_one({"_id": object_id})
+
+
+def transition_shipment_status(shipment_id: str, expected_status: str, new_status: str):
+    """Change status only when it is still in the expected state.
+
+    This prevents two requests from both cancelling/rejecting the same booking
+    and releasing its capacity twice.
+    """
+    try:
+        object_id = ObjectId(shipment_id)
+    except InvalidId:
+        return None
+    result = shipments_collection.find_one_and_update(
+        {"_id": object_id, "status": expected_status},
+        {"$set": {"status": new_status}},
+        return_document=True,
+    )
+    return result
 
 
 def get_shipments_for_analytics():

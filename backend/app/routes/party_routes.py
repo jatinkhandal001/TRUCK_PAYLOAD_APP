@@ -12,8 +12,8 @@ def create_driver(payload: DriverCreate):
     return party_service.create_driver(payload)
 
 
-@router.get("/drivers")
-def list_drivers(user=Depends(auth_service.current_user)):
+@router.get("/drivers", dependencies=[manager])
+def list_drivers():
     return party_service.list_drivers()
 
 
@@ -22,6 +22,6 @@ def create_customer(payload: CustomerCreate):
     return party_service.create_customer(payload)
 
 
-@router.get("/customers")
-def list_customers(user=Depends(auth_service.current_user)):
+@router.get("/customers", dependencies=[manager])
+def list_customers():
     return party_service.list_customers()

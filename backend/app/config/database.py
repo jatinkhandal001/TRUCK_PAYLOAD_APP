@@ -51,6 +51,8 @@ locations_collection = database["locations"]
 
 notifications_collection = database["notifications"]
 
+audit_logs_collection = database["audit_logs"]
+
 
 # =========================
 # DATABASE INDEXES
@@ -61,6 +63,8 @@ trucks_collection.create_index(
     [("truck_number", ASCENDING)],
     unique=True
 )
+trucks_collection.create_index([("driver_id", ASCENDING)])
+trucks_collection.create_index([("status", ASCENDING), ("origin", ASCENDING), ("destination", ASCENDING)])
 
 
 # Faster shipment lookups
@@ -71,6 +75,8 @@ shipments_collection.create_index(
 shipments_collection.create_index(
     [("company", ASCENDING)]
 )
+shipments_collection.create_index([("customer_id", ASCENDING)])
+shipments_collection.create_index([("truck_id", ASCENDING), ("status", ASCENDING)])
 
 
 # User email must be unique
@@ -94,3 +100,6 @@ notifications_collection.create_index(
         ("created_at", ASCENDING),
     ]
 )
+locations_collection.create_index([("truck_id", ASCENDING), ("recorded_at", ASCENDING)])
+audit_logs_collection.create_index([("target_type", ASCENDING), ("target_id", ASCENDING), ("created_at", ASCENDING)])
+audit_logs_collection.create_index([("actor_id", ASCENDING), ("created_at", ASCENDING)])

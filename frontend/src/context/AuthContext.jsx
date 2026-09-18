@@ -5,8 +5,15 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem("fleet_user");
-    return raw ? JSON.parse(raw) : null;
+    try {
+      const raw = localStorage.getItem("fleet_user");
+      const token = localStorage.getItem("fleet_access_token");
+      return raw && token ? JSON.parse(raw) : null;
+    } catch {
+      localStorage.removeItem("fleet_user");
+      localStorage.removeItem("fleet_access_token");
+      return null;
+    }
   });
 
   const finishAuth = (data) => {

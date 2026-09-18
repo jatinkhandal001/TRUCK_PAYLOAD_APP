@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowUpRight, Boxes, CircleDollarSign, MapPinned, Plus, ShieldCheck, Truck, Users, Zap } from "lucide-react";
+import { Activity, AlertTriangle, ArrowUpRight, Boxes, CircleDollarSign, MapPinned, Plus, ShieldCheck, Truck, Users, Zap } from "lucide-react";
 import * as operationsApi from "../api/operationsApi";
 import * as shipmentApi from "../api/shipmentApi";
 import * as adminApi from "../api/adminApi";
@@ -48,11 +48,16 @@ export default function AdminDashboard() {
     </div>
 
     <div className="metric-grid">
-      <Metric icon={<Truck size={18}/>} label="Total fleet" value={analytics?.total_trucks || 0} note={`${analytics?.on_route_trucks || 0} currently on route`} />
+      <Metric icon={<Truck size={18}/>} label="Total fleet" value={analytics?.total_trucks || 0} note={`${analytics?.available_trucks || 0} available · ${analytics?.on_route_trucks || 0} on route`} />
       <Metric icon={<Zap size={18}/>} label="Available capacity" value={formatCapacity(analytics?.available_capacity_kg || 0)} note={`${formatCapacity(analytics?.reserved_capacity_kg || 0)} reserved`} />
       <Metric icon={<Boxes size={18}/>} label="Active shipments" value={analytics?.active_shipments || 0} note={`${pending.length} waiting for approval`} />
-      <Metric icon={<CircleDollarSign size={18}/>} label="Gross revenue" value={formatCurrency(analytics?.revenue || 0)} note={`${analytics?.delivered_shipments || 0} delivered`} />
+      <Metric icon={<CircleDollarSign size={18}/>} label="Today's booking value" value={formatCurrency(analytics?.today_revenue || 0)} note={`${formatCurrency(analytics?.revenue || 0)} total booked`} />
     </div>
+
+    <section className="surface attention-surface">
+      <div className="surface-heading"><div><span className="section-kicker">Act now</span><h2>Attention required</h2></div><span className="attention-summary">{analytics?.attention?.length || 0} open item{analytics?.attention?.length === 1 ? "" : "s"}</span></div>
+      {!analytics?.attention?.length ? <div className="empty-panel"><ShieldCheck size={24}/><p>No operational alerts right now.</p></div> : <div className="attention-list">{analytics.attention.map((item) => <Link to={item.action_path} className="attention-row" key={item.kind}><span className={`attention-icon ${item.kind}`}><AlertTriangle size={17}/></span><span><strong>{item.title}</strong><small>{item.detail}</small></span><ArrowUpRight size={17}/></Link>)}</div>}
+    </section>
 
     <div className="admin-grid">
       <section className="surface">
@@ -62,7 +67,7 @@ export default function AdminDashboard() {
       <section className="surface">
         <div className="surface-heading"><div><span className="section-kicker">Utilization</span><h2>Fleet health</h2></div><Link className="icon-link" to="/trucks"><ArrowUpRight size={16}/></Link></div>
         <div className="admin-capacity"><div><span>Reserved capacity</span><strong>{formatCapacity(analytics?.reserved_capacity_kg || 0)}</strong></div><div className="meter large"><span style={{width: `${Math.min(100, Math.round(((analytics?.reserved_capacity_kg || 0) / Math.max(1, (analytics?.reserved_capacity_kg || 0) + (analytics?.available_capacity_kg || 0))) * 100))}%`}} /></div><small>{Math.round(((analytics?.reserved_capacity_kg || 0) / Math.max(1, (analytics?.reserved_capacity_kg || 0) + (analytics?.available_capacity_kg || 0))) * 100)}% of total fleet capacity allocated</small></div>
-        <div className="admin-mini-grid"><div><span>Users</span><strong>{users.length}</strong></div><div><span>Active users</span><strong>{activeUsers}</strong></div><div><span>Delivered</span><strong>{analytics?.delivered_shipments || 0}</strong></div><div><span>Refresh</span><strong>{refreshing ? "…" : "60s"}</strong></div></div>
+        <div className="admin-mini-grid"><div><span>Active drivers</span><strong>{analytics?.active_drivers || 0}</strong></div><div><span>GPS stale</span><strong>{analytics?.stale_gps_trucks || 0}</strong></div><div><span>Maintenance</span><strong>{analytics?.maintenance_trucks || 0}</strong></div><div><span>Refresh</span><strong>{refreshing ? "…" : "60s"}</strong></div></div>
       </section>
     </div>
 

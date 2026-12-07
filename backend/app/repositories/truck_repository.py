@@ -35,6 +35,7 @@ def get_all_trucks(
     driver_id: str | None = None,
     max_rate_per_kg: float | None = None,
     min_available_capacity: float | None = None,
+    departure_date: str | None = None,
 ):
     query = {}
 
@@ -65,6 +66,9 @@ def get_all_trucks(
         query["owner_id"] = owner_id
     if driver_id:
         query["driver_id"] = driver_id
+
+    if departure_date:
+        query["departure_date"] = departure_date
 
     if max_rate_per_kg is not None:
         query["rate_per_kg"] = {"$lte": max_rate_per_kg}

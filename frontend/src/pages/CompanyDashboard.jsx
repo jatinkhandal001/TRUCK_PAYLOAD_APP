@@ -27,7 +27,7 @@ export default function CompanyDashboard() {
     if (quickSearch.origin) params.set("origin", quickSearch.origin);
     if (quickSearch.destination) params.set("destination", quickSearch.destination);
     if (quickSearch.weight) params.set("weight_kg", quickSearch.weight);
-    navigate(`/book-truck?${params.toString()}`);
+    navigate(`/search?${params.toString()}`);
   };
   return <div className="company-dashboard dashboard-home">
     <section className="booking-launchpad">

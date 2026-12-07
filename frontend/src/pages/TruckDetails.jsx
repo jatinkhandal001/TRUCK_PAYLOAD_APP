@@ -6,6 +6,7 @@ import * as shipmentApi from "../api/shipmentApi";
 import { useTruckContext } from "../context/TruckContext";
 import Loader from "../components/Loader";
 import TruckStatus from "../components/TruckStatus";
+import TruckExtras from "../components/TruckExtras";
 import ConfirmDelete from "../components/ConfirmDelete";
 import { formatCapacity, formatCurrency, payloadPercentage } from "../utils/helpers";
 import { useAuth } from "../context/AuthContext";
@@ -91,6 +92,9 @@ export default function TruckDetails() {
           <strong>Driver ID:</strong> {truck.driver_id}
           <br />
           <strong>Rate:</strong> {formatCurrency(truck.rate_per_kg)} per kg
+          {truck.departure_date && <><br /><strong>Departure:</strong> {truck.departure_date}</>}
+          {canManage && truck.insurance_expiry && <><br /><strong>Insurance expiry:</strong> {truck.insurance_expiry}</>}
+          {canManage && truck.permit_expiry && <><br /><strong>Permit expiry:</strong> {truck.permit_expiry}</>}
         </p>
 
         <div style={{ marginBottom: "1.25em" }}>
@@ -138,6 +142,8 @@ export default function TruckDetails() {
           </div>
         )}
       </div>
+
+      {user?.role !== "driver" && <TruckExtras truckId={id} isAdmin={canManage} />}
 
       {confirmingDelete && (
         <ConfirmDelete

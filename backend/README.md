@@ -19,8 +19,8 @@ uvicorn app.main:app --reload
 
 API docs: http://127.0.0.1:8000/docs
 
-Set `JWT_SECRET` in `.env` before using authentication. Register a dispatcher
-account at `POST /auth/register`, then use its bearer token for protected
+Set `JWT_SECRET` in `.env` before using authentication. Create the first admin with `python -m app.create_admin` (reads ADMIN_EMAIL / ADMIN_PASSWORD from `.env`),
+then log in at `POST /auth/login` and use the bearer token for protected
 mutations, GPS updates, analytics, notifications, and driver/customer endpoints.
 
 ## Endpoints
@@ -32,7 +32,7 @@ mutations, GPS updates, analytics, notifications, and driver/customer endpoints.
 | GET    | /trucks/{truck_id}   | Get one truck                         |
 | PATCH  | /trucks/{truck_id}   | Partially update a truck              |
 | DELETE | /trucks/{truck_id}   | Delete a truck                        |
-| POST   | /auth/register        | Create a dispatcher account           |
+| POST   | /auth/register        | Create a company_member account       |
 | POST   | /auth/login           | Get a JWT access token                |
 | POST   | /drivers              | Add a driver                          |
 | POST   | /customers            | Add a customer                        |

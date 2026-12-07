@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -8,7 +9,7 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.config.database import users_collection
-from app.models.auth_model import LoginRequest, RegisterRequest, AdminUserCreate, UserRoleUpdate, UserUpdate, UserRole
+from app.models.auth_model import LoginRequest, RegisterRequest, AdminUserCreate, ChangePasswordRequest, ProfileUpdate, UserRoleUpdate, UserUpdate, UserRole
 from app.services.audit_service import log_audit_event
 
 JWT_SECRET = os.getenv("JWT_SECRET")
@@ -48,6 +49,8 @@ def _public_user(user: dict) -> dict:
         "email": user["email"],
         "role": role,
         "is_active": user.get("is_active", True),
+        "phone": user.get("phone"),
+        "address": user.get("address"),
     }
 
 
@@ -79,10 +82,39 @@ def create_user(payload: AdminUserCreate) -> dict:
     return _public_user(users_collection.find_one({"_id": result.inserted_id}))
 
 
+_FAILED_LOGINS: dict[str, list[float]] = {}
+MAX_FAILED_LOGINS = 5
+LOCKOUT_SECONDS = 15 * 60
+
+
+def _recent_failures(email: str) -> list[float]:
+    cutoff = time.time() - LOCKOUT_SECONDS
+    recent = [t for t in _FAILED_LOGINS.get(email, []) if t > cutoff]
+    if recent:
+        _FAILED_LOGINS[email] = recent
+    else:
+        _FAILED_LOGINS.pop(email, None)
+    return recent
+
+
+def update_profile(user: dict, payload: ProfileUpdate) -> dict:
+    data = {k: (v.strip() if isinstance(v, str) else v) for k, v in payload.model_dump(exclude_unset=True).items()}
+    if "name" in data and not data["name"]:
+        raise HTTPException(status_code=400, detail="Name cannot be empty")
+    if data:
+        users_collection.update_one({"_id": user["_id"]}, {"$set": data})
+    return _public_user(users_collection.find_one({"_id": user["_id"]}))
+
+
 def login(payload: LoginRequest) -> dict:
-    user = users_collection.find_one({"email": payload.email.lower()})
+    email = payload.email.lower()
+    if len(_recent_failures(email)) >= MAX_FAILED_LOGINS:
+        raise HTTPException(status_code=429, detail="Too many failed attempts. Try again in 15 minutes.")
+    user = users_collection.find_one({"email": email})
     if not user or not user.get("is_active", True) or not _verify_password(payload.password, user.get("password_hash", "")):
+        _FAILED_LOGINS.setdefault(email, []).append(time.time())
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email, password, or inactive account")
+    _FAILED_LOGINS.pop(email, None)
     token = jwt.encode(
         {"sub": str(user["_id"]), "role": _normalize_role(user.get("role")), "exp": datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)},
         JWT_SECRET, algorithm=JWT_ALGORITHM,
@@ -111,6 +143,15 @@ def require_roles(*roles: str):
             raise HTTPException(status_code=403, detail="You do not have permission for this action")
         return user
     return dependency
+
+
+def change_password(user: dict, payload: ChangePasswordRequest) -> dict:
+    if not _verify_password(payload.current_password, user.get("password_hash", "")):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if payload.current_password == payload.new_password:
+        raise HTTPException(status_code=400, detail="New password must be different from the current one")
+    users_collection.update_one({"_id": user["_id"]}, {"$set": {"password_hash": _hash_password(payload.new_password)}})
+    return {"ok": True}
 
 
 def list_users() -> list[dict]:

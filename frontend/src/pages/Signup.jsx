@@ -62,7 +62,6 @@ function Signup() {
         name: formData.name.trim(),
         email: formData.email.trim(),
         password: formData.password,
-        role: formData.role,
       });
       navigate("/dashboard", { replace: true });
 
@@ -260,17 +259,6 @@ function Signup() {
 
           </div>
 
-          <div className="form-group">
-            <label htmlFor="role">Account type</label>
-            <select className="role-select" id="role" name="role" value={formData.role} onChange={handleChange} required>
-            <option value="company_member">
-                Company Member
-            </option>
-            <option value="driver">
-                Driver
-            </option>
-            </select>
-          </div>
 
 
           {/* Terms */}

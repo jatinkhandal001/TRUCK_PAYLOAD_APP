@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from app.models.operations_model import LocationUpdate
 from app.models.shipment_model import ShipmentStatus
 from app.services import auth_service, operations_service, shipment_service
+from app.services.audit_service import log_audit_event
 
 router = APIRouter(tags=["Operations"])
 manager = Depends(auth_service.require_roles("admin"))
@@ -13,7 +14,9 @@ tracking_user = Depends(auth_service.require_roles("admin", "driver"))
 
 @router.patch("/shipments/{shipment_id}/status")
 def update_shipment_status(shipment_id: str, status: ShipmentStatus, user=Depends(auth_service.require_roles("admin", "driver"))):
-    return shipment_service.update_status(shipment_id, status, user)
+    result = shipment_service.update_status(shipment_id, status, user)
+    log_audit_event(str(user["_id"]), "shipment.status_changed", "shipment", shipment_id, {}, {"status": status.value})
+    return result
 
 
 @router.post("/trucks/{truck_id}/locations")

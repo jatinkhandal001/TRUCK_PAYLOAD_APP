@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/authApi";
 
 const AuthContext = createContext(null);
@@ -15,6 +15,15 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
+
+  // Re-sync the stored profile so role/name changes made by an admin apply without a manual re-login.
+  useEffect(() => {
+    if (!localStorage.getItem("fleet_access_token")) return;
+    authApi.getMe().then(({ data }) => {
+      localStorage.setItem("fleet_user", JSON.stringify(data));
+      setUser(data);
+    }).catch(() => {});
+  }, []);
 
   const finishAuth = (data) => {
     localStorage.setItem("fleet_access_token", data.access_token);
@@ -33,7 +42,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, register, logout, setProfile: (data) => { localStorage.setItem("fleet_user", JSON.stringify(data)); setUser(data); } }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

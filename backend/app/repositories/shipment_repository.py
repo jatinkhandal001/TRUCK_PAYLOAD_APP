@@ -1,4 +1,5 @@
 import re
+from datetime import datetime, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -52,7 +53,7 @@ def update_shipment_status(shipment_id: str, status: str):
     return shipments_collection.find_one({"_id": object_id})
 
 
-def transition_shipment_status(shipment_id: str, expected_status: str, new_status: str):
+def transition_shipment_status(shipment_id: str, expected_status: str, new_status: str, extra: dict | None = None):
     """Change status only when it is still in the expected state.
 
     This prevents two requests from both cancelling/rejecting the same booking
@@ -64,7 +65,7 @@ def transition_shipment_status(shipment_id: str, expected_status: str, new_statu
         return None
     result = shipments_collection.find_one_and_update(
         {"_id": object_id, "status": expected_status},
-        {"$set": {"status": new_status}},
+        {"$set": {"status": new_status, **(extra or {})}, "$push": {"history": {"status": new_status, "at": datetime.now(timezone.utc)}}},
         return_document=True,
     )
     return result

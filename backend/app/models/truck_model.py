@@ -1,3 +1,4 @@
+from datetime import date
 from pydantic import BaseModel, Field
 from typing import Optional
 from enum import Enum
@@ -24,6 +25,9 @@ class TruckCreate(BaseModel):
     destination: str
     rate_per_kg: float = Field(..., gt=0)
     company: str
+    departure_date: Optional[date] = None
+    insurance_expiry: Optional[date] = None
+    permit_expiry: Optional[date] = None
 
 
 class TruckUpdate(BaseModel):
@@ -36,6 +40,9 @@ class TruckUpdate(BaseModel):
     destination: Optional[str] = None
     rate_per_kg: Optional[float] = Field(default=None, gt=0)
     company: Optional[str] = None
+    departure_date: Optional[date] = None
+    insurance_expiry: Optional[date] = None
+    permit_expiry: Optional[date] = None
 
 
 class TruckResponse(BaseModel):
@@ -52,6 +59,9 @@ class TruckResponse(BaseModel):
     rate_per_kg: float
     company: str
     owner_id: Optional[str] = None
+    departure_date: Optional[str] = None
+    insurance_expiry: Optional[str] = None
+    permit_expiry: Optional[str] = None
 
     class Config:
         json_schema_extra = {

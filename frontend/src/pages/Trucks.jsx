@@ -17,6 +17,7 @@ export default function Trucks() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [pendingDelete, setPendingDelete] = useState(null);
+  const [sortBy, setSortBy] = useState("");
 
   useEffect(() => {
     fetchTrucks();
@@ -26,6 +27,18 @@ export default function Trucks() {
     statusFilter ? trucks.filter((t) => t.status === statusFilter) : trucks,
     search
   );
+
+  const sorters = { capacity: (a, b) => b.capacity - a.capacity, available: (a, b) => b.available_capacity - a.available_capacity, rate: (a, b) => a.rate_per_kg - b.rate_per_kg, number: (a, b) => String(a.truck_number).localeCompare(String(b.truck_number)) };
+  const sorted = sortBy ? [...filtered].sort(sorters[sortBy]) : filtered;
+  const exportCsv = () => {
+    const cell = (v) => `"${String(v ?? "").replace(/"/g, "\"\"")}"`;
+    const header = ["Truck", "Type", "Company", "Origin", "Destination", "Capacity kg", "Booked kg", "Rate per kg", "Status"];
+    const rows = sorted.map((t) => [t.truck_number, t.truck_type, t.company, t.origin, t.destination, t.capacity, t.current_payload, t.rate_per_kg, t.status].map(cell).join(","));
+    const url = URL.createObjectURL(new Blob([[header.map(cell).join(","), ...rows].join("\n")], { type: "text/csv" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = "fleet.csv"; link.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleDeleteConfirm = async () => {
     if (pendingDelete) {
@@ -46,6 +59,8 @@ export default function Trucks() {
             </option>
           ))}
         </select>
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort trucks"><option value="">Sort: default</option><option value="number">Truck number</option><option value="capacity">Largest capacity</option><option value="available">Most available space</option><option value="rate">Lowest rate</option></select>
+        <button type="button" className="btn btn-secondary" onClick={exportCsv} disabled={sorted.length === 0}>Export CSV</button>
         {canManage && <Link to="/trucks/add" className="btn btn-primary"><PlusCircle size={16} /> Add Truck</Link>}
       </div>
 
@@ -54,7 +69,7 @@ export default function Trucks() {
       {loading ? (
         <Loader />
       ) : (
-        <TruckTable trucks={filtered} onDeleteRequest={setPendingDelete} canManage={canManage} />
+        <TruckTable trucks={sorted} onDeleteRequest={setPendingDelete} canManage={canManage} />
       )}
 
       {pendingDelete && (

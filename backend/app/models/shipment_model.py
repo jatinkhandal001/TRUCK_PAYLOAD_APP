@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from enum import Enum
+from datetime import date, datetime
 from typing import Optional
 
 
@@ -25,6 +26,8 @@ class ShipmentCreate(BaseModel):
     requested_capacity: Optional[float] = Field(default=None, gt=0)
     booking_type: BookingType = BookingType.partial
     customer_id: Optional[str] = None
+    cargo_description: Optional[str] = Field(default=None, max_length=300)
+    pickup_date: Optional[date] = None
 
 
 class ShipmentResponse(BaseModel):
@@ -34,6 +37,11 @@ class ShipmentResponse(BaseModel):
     weight_kg: float
     booking_type: BookingType = BookingType.partial
     customer_id: Optional[str] = None
+    history: list[dict] = []
+    reason: Optional[str] = None
+    cargo_description: Optional[str] = None
+    pickup_date: Optional[str] = None
+    created_at: Optional[datetime] = None
     fee: float
     status: ShipmentStatus
     origin: str

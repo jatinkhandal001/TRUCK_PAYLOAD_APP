@@ -53,6 +53,14 @@ notifications_collection = database["notifications"]
 
 audit_logs_collection = database["audit_logs"]
 
+maintenance_collection = database["maintenance_records"]
+
+expenses_collection = database["expenses"]
+
+reviews_collection = database["reviews"]
+
+favorites_collection = database["favorites"]
+
 
 # =========================
 # DATABASE INDEXES
@@ -101,5 +109,10 @@ notifications_collection.create_index(
     ]
 )
 locations_collection.create_index([("truck_id", ASCENDING), ("recorded_at", ASCENDING)])
+maintenance_collection.create_index([("truck_id", ASCENDING)])
+expenses_collection.create_index([("truck_id", ASCENDING)])
+reviews_collection.create_index([("truck_id", ASCENDING)])
+reviews_collection.create_index([("shipment_id", ASCENDING)], unique=True)
+favorites_collection.create_index([("user_id", ASCENDING)])
 audit_logs_collection.create_index([("target_type", ASCENDING), ("target_id", ASCENDING), ("created_at", ASCENDING)])
 audit_logs_collection.create_index([("actor_id", ASCENDING), ("created_at", ASCENDING)])

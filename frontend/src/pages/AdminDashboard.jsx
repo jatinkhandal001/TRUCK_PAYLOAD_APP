@@ -24,6 +24,7 @@ export default function AdminDashboard() {
   const pending = useMemo(() => shipments.filter(s => s.status === "pending"), [shipments]);
   const activeUsers = users.filter(u => u.is_active).length;
   if (loading) return <Loader />;
+  
   return <div className="admin-dashboard dashboard-home">
     <section className="command-hero admin-hero">
       <div className="hero-copy">
@@ -70,6 +71,10 @@ export default function AdminDashboard() {
         <div className="admin-mini-grid"><div><span>Active drivers</span><strong>{analytics?.active_drivers || 0}</strong></div><div><span>GPS stale</span><strong>{analytics?.stale_gps_trucks || 0}</strong></div><div><span>Maintenance</span><strong>{analytics?.maintenance_trucks || 0}</strong></div><div><span>Refresh</span><strong>{refreshing ? "…" : "60s"}</strong></div></div>
       </section>
     </div>
+
+    <section className="surface"><div className="surface-heading"><div><span className="section-kicker">Last 7 days</span><h2>Booking value trend</h2></div></div><div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 120 }}>{(analytics?.revenue_trend || []).map((d) => { const max = Math.max(1, ...analytics.revenue_trend.map((x) => x.revenue)); return <div key={d.date} title={`${d.date}: ${formatCurrency(d.revenue)}`} style={{ flex: 1, textAlign: "center", fontSize: 11 }}><div style={{ height: `${Math.max(2, (d.revenue / max) * 90)}px`, background: "#1d5fd6", borderRadius: 4 }} />{d.date.slice(5)}</div>; })}</div></section>
+
+    <section className="surface"><div className="surface-heading"><div><span className="section-kicker">Performance</span><h2>Top trucks by revenue</h2></div></div>{!analytics?.top_trucks?.length ? <div className="empty-panel"><p>No revenue recorded yet.</p></div> : <div className="admin-list">{analytics.top_trucks.map((t) => <div className="admin-list-row" key={t.truck_id}><div><strong>{t.truck_number}</strong></div><strong>{formatCurrency(t.revenue)}</strong><Link className="icon-link" to={`/trucks/${t.truck_id}`}><ArrowUpRight size={15}/></Link></div>)}</div>}</section>
 
     <section className="surface"><div className="surface-heading"><div><span className="section-kicker">Operations</span><h2>Recent booking activity</h2></div><Link className="text-link" to="/shipments">View all <ArrowUpRight size={15}/></Link></div>{shipments.length === 0 ? <div className="empty-panel"><p>No booking activity yet.</p></div> : <div className="fleet-list">{shipments.slice(0,8).map(s => <Link className="fleet-row" to="/shipments" key={s.id}><span className="fleet-main"><strong>{s.truck_number} · {s.company}</strong><small>{formatCapacity(s.weight_kg)} · {formatCurrency(s.fee)} · {s.origin} → {s.destination}</small></span><span className={`person-status ${s.status}`}>{formatStatusLabel(s.status)}</span><ArrowUpRight className="row-arrow" size={16}/></Link>)}</div>}</section>
   </div>;

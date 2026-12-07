@@ -17,15 +17,20 @@ const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const Tracking = lazy(() => import("./pages/Tracking"));
 const People = lazy(() => import("./pages/People"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Invoice = lazy(() => import("./pages/Invoice"));
+const AuditLog = lazy(() => import("./pages/AuditLog"));
+const PublicTrack = lazy(() => import("./pages/PublicTrack"));
 
-const pages = { dashboard: Dashboard, trucks: Trucks, addTruck: AddTruck, truckDetails: TruckDetails, editTruck: EditTruck, search: FindTruck, shipments: Shipments, tracking: Tracking, people: People };
+const pages = { dashboard: Dashboard, trucks: Trucks, addTruck: AddTruck, truckDetails: TruckDetails, editTruck: EditTruck, search: FindTruck, shipments: Shipments, tracking: Tracking, people: People, profile: Profile, notifications: Notifications, invoice: Invoice, audit: AuditLog };
 
 function ProtectedLayout() { const { user } = useAuth(); return user ? <DashboardLayout /> : <Navigate to="/login" replace />; }
 function RoleRoute({ route }) { const { user } = useAuth(); const Page = pages[route.page]; return route.roles.includes(user?.role) ? <Page /> : <Navigate to={defaultPathForRole(user?.role)} replace />; }
 
 export default function App() {
   return <Suspense fallback={<Loader />}><Routes>
-    <Route path="/login" element={<Login />} /><Route path="/register" element={<Signup />} /><Route path="/signup" element={<Signup />} />
+    <Route path="/login" element={<Login />} /><Route path="/register" element={<Signup />} /><Route path="/signup" element={<Signup />} /><Route path="/track/:id" element={<PublicTrack />} />
     <Route element={<ProtectedLayout />}>
       <Route path="/" element={<RoleHome />} />
       <Route path="/admin" element={<Navigate to="/dashboard" replace />} />

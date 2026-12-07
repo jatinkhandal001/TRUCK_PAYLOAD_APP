@@ -5,6 +5,16 @@ from app.repositories import shipment_repository, truck_repository
 from app.utils.helpers import truck_serializer, trucks_serializer
 
 
+DATE_FIELDS = ("departure_date", "insurance_expiry", "permit_expiry")
+
+
+def _dates_to_text(data: dict) -> dict:
+    for field in DATE_FIELDS:
+        if data.get(field) is not None:
+            data[field] = data[field].isoformat()
+    return data
+
+
 def create_truck(truck: TruckCreate, user: dict) -> dict:
     existing = truck_repository.get_truck_by_number(truck.truck_number)
     if existing:
@@ -13,7 +23,7 @@ def create_truck(truck: TruckCreate, user: dict) -> dict:
             detail=f"Truck number '{truck.truck_number}' already exists",
         )
 
-    truck_data = truck.model_dump()
+    truck_data = _dates_to_text(truck.model_dump())
     truck_data["current_payload"] = 0  # every new truck starts empty
     truck_data["owner_id"] = str(user["_id"])
 
@@ -31,6 +41,7 @@ def get_all_trucks(
     driver_id: str | None = None,
     max_rate_per_kg: float | None = None,
     min_available_capacity: float | None = None,
+    departure_date: str | None = None,
 ) -> list:
     trucks = truck_repository.get_all_trucks(
         status=status_filter,
@@ -42,6 +53,7 @@ def get_all_trucks(
         driver_id=driver_id,
         max_rate_per_kg=max_rate_per_kg,
         min_available_capacity=min_available_capacity,
+        departure_date=departure_date,
     )
     return trucks_serializer(trucks)
 
@@ -71,7 +83,7 @@ def update_truck(truck_id: str, truck_update: TruckUpdate, user: dict) -> dict:
     if user.get("role") == "driver" and str(existing_truck.get("driver_id")) != str(user["_id"]):
         raise HTTPException(status_code=403, detail="You can only manage your assigned truck")
 
-    update_data = {k: v for k, v in truck_update.model_dump().items() if v is not None}
+    update_data = _dates_to_text({k: v for k, v in truck_update.model_dump().items() if v is not None})
 
     if not update_data:
         raise HTTPException(

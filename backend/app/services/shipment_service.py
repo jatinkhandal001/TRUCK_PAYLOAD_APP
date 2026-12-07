@@ -46,7 +46,12 @@ def create_shipment(shipment: ShipmentCreate, user: dict) -> dict:
     # with no separate "split" calculation needed.
     fee = round(weight * truck.get("rate_per_kg", 0), 2)
 
+    if shipment.pickup_date and shipment.pickup_date < datetime.now(timezone.utc).date():
+        raise HTTPException(status_code=400, detail="Pickup date cannot be in the past")
+
     shipment_data = {
+        "cargo_description": (shipment.cargo_description or "").strip() or None,
+        "pickup_date": shipment.pickup_date.isoformat() if shipment.pickup_date else None,
         "truck_id": shipment.truck_id,
         # Company members cannot impersonate another customer by changing
         # client-controlled request fields.
@@ -58,6 +63,7 @@ def create_shipment(shipment: ShipmentCreate, user: dict) -> dict:
         "customer_id": str(user["_id"]) if user.get("role") == "company_member" else (shipment.customer_id or str(user["_id"])),
         "created_at": datetime.now(timezone.utc),
     }
+    shipment_data["history"] = [{"status": shipment_data["status"], "at": shipment_data["created_at"]}]
 
     # Reserve first using a conditional update so simultaneous bookings cannot
     # push the truck beyond its available capacity.
@@ -84,7 +90,7 @@ def create_shipment(shipment: ShipmentCreate, user: dict) -> dict:
     return shipment_serializer(created, updated_truck)
 
 
-def decide_booking(shipment_id: str, accepted: bool, user: dict) -> dict:
+def decide_booking(shipment_id: str, accepted: bool, user: dict, reason: str | None = None) -> dict:
     shipment = shipment_repository.get_shipment_by_id(shipment_id)
     if not shipment:
         raise HTTPException(status_code=404, detail="Booking not found")
@@ -96,13 +102,14 @@ def decide_booking(shipment_id: str, accepted: bool, user: dict) -> dict:
 
     new_status = ShipmentStatus.confirmed.value if accepted else ShipmentStatus.rejected.value
     updated = shipment_repository.transition_shipment_status(
-        shipment_id, ShipmentStatus.pending.value, new_status
+        shipment_id, ShipmentStatus.pending.value, new_status,
+        extra={"decision_reason": reason.strip()} if reason and reason.strip() else None,
     )
     if not updated:
         raise HTTPException(status_code=409, detail="This booking was already updated")
     if not accepted:
         _release_reserved_capacity(shipment)
-    notify_user(shipment.get("customer_id"), "Booking confirmed" if accepted else "Booking rejected", f"Your booking request for {shipment.get('weight_kg')}kg was {new_status}.", "booking", shipment_id)
+    notify_user(shipment.get("customer_id"), "Booking confirmed" if accepted else "Booking rejected", f"Your booking request for {shipment.get('weight_kg')}kg was {new_status}." + (f" Reason: {reason.strip()}" if reason and reason.strip() else ""), "booking", shipment_id)
     return shipment_serializer(updated, truck_repository.get_truck_by_id(shipment["truck_id"]))
 
 
@@ -204,7 +211,7 @@ def update_status(shipment_id: str, new_status: ShipmentStatus, user: dict) -> d
     updated = shipment_repository.transition_shipment_status(shipment_id, current_status, new_status.value)
     if not updated:
         raise HTTPException(status_code=409, detail="This shipment was already updated")
-    if new_status.value in (ShipmentStatus.rejected.value, ShipmentStatus.cancelled.value):
+    if new_status.value in (ShipmentStatus.rejected.value, ShipmentStatus.cancelled.value, ShipmentStatus.delivered.value):
         _release_reserved_capacity(shipment)
     notify_user(shipment.get("customer_id"), "Booking status updated", f"Your booking is now {new_status.value.replace('_', ' ')}.", "booking", shipment_id)
     truck = truck_repository.get_truck_by_id(updated["truck_id"])

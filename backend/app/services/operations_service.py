@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -101,7 +101,7 @@ def analytics_summary(user: dict | None = None):
         item.get("fee", 0) for item in shipments
         if item.get("status") not in ("cancelled", "rejected")
         and isinstance(item.get("created_at"), datetime)
-        and item["created_at"] >= today_start
+        and item["created_at"].replace(tzinfo=item["created_at"].tzinfo or timezone.utc) >= today_start
     )
     attention = []
     pending_count = sum(item.get("status") == "pending" for item in shipments)
@@ -112,7 +112,43 @@ def analytics_summary(user: dict | None = None):
     maintenance_count = sum(item.get("status") == "maintenance" for item in trucks)
     if maintenance_count:
         attention.append({"kind": "maintenance", "title": f"{maintenance_count} truck{'' if maintenance_count == 1 else 's'} in maintenance", "detail": "These vehicles are unavailable for new bookings.", "action_path": "/trucks"})
+    truck_numbers = {str(t["_id"]): t.get("truck_number") for t in trucks}
+    revenue_by_truck = {}
+    for item in shipments:
+        if item.get("status") in ("cancelled", "rejected") or item.get("truck_id") not in truck_numbers:
+            continue
+        revenue_by_truck[item["truck_id"]] = revenue_by_truck.get(item["truck_id"], 0) + item.get("fee", 0)
+    top_trucks = [
+        {"truck_id": tid, "truck_number": truck_numbers[tid], "revenue": round(amount, 2)}
+        for tid, amount in sorted(revenue_by_truck.items(), key=lambda pair: pair[1], reverse=True)[:5]
+    ]
+    today = now.date()
+    trend_days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+    trend = {day.isoformat(): 0.0 for day in trend_days}
+    for item in shipments:
+        created = item.get("created_at")
+        if isinstance(created, datetime) and item.get("status") not in ("cancelled", "rejected") and created.date().isoformat() in trend:
+            trend[created.date().isoformat()] += item.get("fee", 0)
+    revenue_trend = [{"date": day, "revenue": round(amount, 2)} for day, amount in trend.items()]
+
+    expiring = []
+    for truck in trucks:
+        for field, label in (("insurance_expiry", "insurance"), ("permit_expiry", "permit")):
+            raw = truck.get(field)
+            if not raw:
+                continue
+            try:
+                days_left = (date.fromisoformat(raw) - today).days
+            except ValueError:
+                continue
+            if days_left <= 30:
+                expiring.append((truck.get("truck_number"), label, days_left))
+    if expiring:
+        worst = min(expiring, key=lambda entry: entry[2])
+        attention.append({"kind": "documents", "title": f"{len(expiring)} document{'' if len(expiring) == 1 else 's'} expired or expiring soon", "detail": f"{worst[0]} {worst[1]} " + (f"expires in {worst[2]} days." if worst[2] >= 0 else f"expired {-worst[2]} days ago."), "action_path": "/trucks"})
     return {
+        "revenue_trend": revenue_trend,
+        "top_trucks": top_trucks,
         "total_trucks": len(trucks),
         "available_trucks": len(available_trucks),
         "on_route_trucks": sum(item.get("status") == "on_route" for item in trucks),

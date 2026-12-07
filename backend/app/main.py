@@ -11,6 +11,7 @@ from app.routes import (
     shipment_routes,
     truck_routes,
     admin_routes,
+    extras_routes,
 )
 
 
@@ -52,6 +53,7 @@ for router in (
     booking_routes.router,
     party_routes.router,
     operations_routes.router,
+    extras_routes.router,
 ):
     app.include_router(router)
 

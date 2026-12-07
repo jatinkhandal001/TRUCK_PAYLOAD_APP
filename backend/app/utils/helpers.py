@@ -21,6 +21,9 @@ def truck_serializer(truck) -> dict:
         "rate_per_kg": truck.get("rate_per_kg"),
         "company": truck.get("company"),
         "owner_id": str(truck["owner_id"]) if truck.get("owner_id") else None,
+        "departure_date": truck.get("departure_date"),
+        "insurance_expiry": truck.get("insurance_expiry"),
+        "permit_expiry": truck.get("permit_expiry"),
     }
 
 
@@ -41,6 +44,11 @@ def shipment_serializer(shipment, truck) -> dict:
         "weight_kg": shipment.get("weight_kg"),
         "booking_type": shipment.get("booking_type", "partial"),
         "customer_id": shipment.get("customer_id"),
+        "history": [{"status": h.get("status"), "at": h.get("at")} for h in shipment.get("history", [])],
+        "reason": shipment.get("decision_reason"),
+        "cargo_description": shipment.get("cargo_description"),
+        "pickup_date": shipment.get("pickup_date"),
+        "created_at": shipment.get("created_at"),
         "fee": shipment.get("fee"),
         "status": shipment.get("status"),
         "origin": truck.get("origin"),
